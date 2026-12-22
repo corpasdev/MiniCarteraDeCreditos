@@ -10,6 +10,7 @@ import {
   Label,
   Navbar,
   NavbarBrand,
+  Pagination,
   Spinner,
   Table,
   TableBody,
@@ -22,6 +23,7 @@ import {
   TextInput,
 } from "flowbite-react";
 import type { CreditDetail as CreditDetailBase, CreditSummary as CreditSummaryBase, InstallmentWithStatus, Payment } from "@/types";
+import CreateCreditModal from "@/components/CreateCreditModal";
 
 type CreditSummary = CreditSummaryBase & { statusLabel: string };
 type CreditDetail = CreditDetailBase & {
@@ -39,6 +41,8 @@ type PaymentResponse = {
     outstandingBalance: number;
   };
 };
+
+const PAGE_SIZE = 5;
 
 const money = new Intl.NumberFormat("es-CO", {
   style: "currency",
@@ -65,7 +69,7 @@ function labelColor(label: string): "success" | "failure" | "warning" | "info" |
 }
 
 function StatusBadge({ label }: { label: string }) {
-  return <Badge color={labelColor(label)}>{label}</Badge>;
+  return <Badge color={labelColor(label)} className="rounded-xl">{label}</Badge>;
 }
 
 export default function CreditsDashboard() {
@@ -82,6 +86,8 @@ export default function CreditsDashboard() {
   const [paymentDate, setPaymentDate] = useState("");
   const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     setPaymentDate(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date()));
@@ -98,6 +104,7 @@ export default function CreditsDashboard() {
         throw new Error(json.error ?? "No se pudieron cargar los créditos");
       }
       setCredits(json.data);
+      setCurrentPage(1);
       setSelectedId((current) => (current && json.data?.some((c) => c.id === current) ? current : null));
     } catch (err) {
       setError((err as Error).message);
@@ -186,70 +193,84 @@ export default function CreditsDashboard() {
   const overdueCount = credits.filter((c) => c.statusLabel === "En mora").length;
   const currentCount = credits.filter((c) => c.statusLabel === "Al día").length;
   const completedCount = credits.filter((c) => c.statusLabel === "Terminado").length;
+  const totalPages = Math.max(1, Math.ceil(credits.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
+  const paginatedCredits = credits.slice(startIndex, startIndex + PAGE_SIZE);
 
   return (
     <div className="min-h-screen bg-app-bg text-app-text">
-      <Navbar fluid rounded className="relative border-b border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
+      <Navbar fluid className="relative border-b border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card">
         <NavbarBrand href="/" className="w-full justify-center text-center">
-          <span className="whitespace-nowrap text-xl font-semibold text-app-text">
+          <span className="whitespace-nowrap text-3xl font-bold tracking-tight text-app-text">
             Celutecn Creditos
           </span>
         </NavbarBrand>
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
-          <span className="hidden text-sm text-app-muted sm:inline">
-            Cartera de créditos
-          </span>
-          <DarkThemeToggle />
+        <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center">
+          <DarkThemeToggle className="rounded-xl border border-app-border bg-app-surface text-app-text shadow-none hover:bg-app-surface focus:ring-2 focus:ring-app-primary/30 dark:border-app-border dark:bg-app-surface dark:text-app-text dark:hover:bg-app-surface dark:focus:ring-app-primary/30" />
         </div>
       </Navbar>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-app-text">
-            Créditos
-          </h1>
-          <p className="mt-1 text-sm text-app-muted">
-            Consulta el saldo, el estado y el detalle de cuotas y pagos de cada crédito.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-app-text">
+              Créditos
+            </h1>
+            <p className="mt-1 text-sm text-app-muted">
+              Consulta el saldo, el estado y el detalle de cuotas y pagos de cada crédito.
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30"
+          >
+            + Crear crédito
+          </Button>
         </div>
 
         {error && (
-          <Alert color="failure" onDismiss={() => setError(null)}>
+          <Alert color="failure" className="rounded-xl border border-app-border shadow-none" onDismiss={() => setError(null)}>
             {error}
           </Alert>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
+        <div className="hidden">
+          <Card className="rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card">
             <p className="text-sm font-medium text-app-muted">Créditos</p>
             <p className="text-2xl font-bold text-app-text">{credits.length}</p>
           </Card>
-          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
+          <Card className="rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card">
             <p className="text-sm font-medium text-app-muted">Saldo pendiente</p>
             <p className="text-2xl font-bold text-app-text">{formatMoney(totalBalance)}</p>
           </Card>
-          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
+          <Card className="rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-app-muted">Al día / En mora</p>
-              <Badge color="failure">{overdueCount} en mora</Badge>
+              <Badge color="failure" className="rounded-xl">{overdueCount} en mora</Badge>
             </div>
             <p className="text-2xl font-bold text-app-text">
               {currentCount} / {overdueCount}
             </p>
           </Card>
-          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
+          <Card className="rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card">
             <p className="text-sm font-medium text-app-muted">Terminados</p>
             <p className="text-2xl font-bold text-app-text">{completedCount}</p>
           </Card>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-3">
-          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card lg:col-span-2">
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          <Card
+            theme={{ root: { children: "flex h-full flex-col justify-start gap-4 p-6" } }}
+            className="rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card lg:col-span-2"
+          >
             <form onSubmit={handleSearch} className="mb-4 flex flex-wrap items-end gap-3">
               <div className="min-w-[220px] flex-1">
                 <Label htmlFor="nationalId" className="text-app-text">Cédula</Label>
                 <TextInput
                   id="nationalId"
+                  className="[&_input]:rounded-xl"
                   placeholder="Ej. 9000000005"
                   value={nationalId}
                   onChange={(e) => setNationalId(e.target.value)}
@@ -257,14 +278,14 @@ export default function CreditsDashboard() {
               </div>
               <Button
                 type="submit"
-                className="bg-app-primary text-white hover:bg-[#c50510] focus:ring-app-primary/30"
+                className="rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30"
               >
                 Buscar
               </Button>
               {nationalId && (
                 <Button
                   type="button"
-                  className="bg-app-secondary text-white hover:bg-[#00004d] focus:ring-app-secondary/30 dark:border dark:border-[#3A3E8F] dark:hover:bg-[#252980]"
+                  className="rounded-xl bg-app-secondary text-white shadow-none hover:bg-[#00004d] focus:ring-app-secondary/30 dark:border dark:border-[#3A3E8F] dark:hover:bg-[#252980]"
                   onClick={() => {
                     setNationalId("");
                     void loadCredits();
@@ -284,8 +305,9 @@ export default function CreditsDashboard() {
                 No se encontraron créditos.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <Table hoverable>
+              <>
+              <div className="overflow-x-auto overflow-hidden rounded-2xl border border-app-border">
+                <Table hoverable className="rounded-2xl shadow-none drop-shadow-none">
                   <TableHead className="bg-app-surface text-app-text dark:bg-app-surface dark:text-app-text">
                     <TableRow className="border-app-border bg-app-surface dark:border-app-border dark:bg-app-surface">
                       <TableHeadCell className="bg-app-surface text-app-text dark:bg-app-surface dark:text-app-text">ID</TableHeadCell>
@@ -296,7 +318,7 @@ export default function CreditsDashboard() {
                     </TableRow>
                   </TableHead>
                   <TableBody className="divide-y divide-app-border">
-                    {credits.map((credit) => (
+                    {paginatedCredits.map((credit) => (
                       <TableRow
                         key={credit.id}
                         onClick={() => setSelectedId(credit.id)}
@@ -320,10 +342,44 @@ export default function CreditsDashboard() {
                   </TableBody>
                 </Table>
               </div>
+              {credits.length > PAGE_SIZE && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm text-app-muted">
+                    Mostrando {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, credits.length)} de {credits.length} créditos
+                  </p>
+                  <Pagination
+                    currentPage={safePage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                    previousLabel="Anterior"
+                    nextLabel="Siguiente"
+                    showIcons
+                    theme={{
+                      pages: {
+                        base: "inline-flex items-center -space-x-px",
+                        previous: {
+                          base: "ml-0 rounded-l-xl border border-app-border bg-app-card px-3 py-2 leading-tight text-app-muted enabled:hover:bg-app-surface enabled:hover:text-app-text dark:border-app-border dark:bg-app-card dark:text-app-muted enabled:dark:hover:bg-app-surface enabled:dark:hover:text-app-text",
+                        },
+                        next: {
+                          base: "rounded-r-xl border border-app-border bg-app-card px-3 py-2 leading-tight text-app-muted enabled:hover:bg-app-surface enabled:hover:text-app-text dark:border-app-border dark:bg-app-card dark:text-app-muted enabled:dark:hover:bg-app-surface enabled:dark:hover:text-app-text",
+                        },
+                        selector: {
+                          base: "w-10 border border-app-border bg-app-card py-2 leading-tight text-app-muted enabled:hover:bg-app-surface enabled:hover:text-app-text dark:border-app-border dark:bg-app-card dark:text-app-muted enabled:dark:hover:bg-app-surface enabled:dark:hover:text-app-text",
+                          active: "bg-app-surface font-semibold text-app-active hover:bg-app-surface hover:text-app-active dark:border-app-border dark:bg-app-surface dark:text-app-active",
+                        },
+                      },
+                    }}
+                  />
+                </div>
+              )}
+              </>
             )}
           </Card>
 
-          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
+          <Card
+            theme={{ root: { children: "flex h-full flex-col justify-start gap-4 p-6" } }}
+            className="rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card"
+          >
             {selectedId === null ? (
               <p className="py-10 text-center text-app-muted">
                 Selecciona un crédito de la tabla para ver sus cuotas y pagos.
@@ -346,7 +402,7 @@ export default function CreditsDashboard() {
                     </div>
                     <StatusBadge label={detail.statusLabel} />
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-app-border bg-app-surface p-3 text-sm text-app-text">
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm text-app-text">
                     <span>Valor equipo: <strong>{formatMoney(detail.devicePrice)}</strong></span>
                     <span>Cuota inicial: <strong>{formatMoney(detail.downPayment)}</strong></span>
                     <span>Cuotas: <strong>{detail.installmentCount}</strong></span>
@@ -358,7 +414,7 @@ export default function CreditsDashboard() {
                 </div>
 
                 {feedback && (
-                  <Alert color={feedback.type} onDismiss={() => setFeedback(null)}>
+                  <Alert color={feedback.type} className="rounded-xl border border-app-border shadow-none" onDismiss={() => setFeedback(null)}>
                     {feedback.text}
                   </Alert>
                 )}
@@ -388,7 +444,7 @@ export default function CreditsDashboard() {
                       {detail.installments.map((installment) => (
                         <div
                           key={installment.id}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-app-border bg-app-surface p-2 text-sm"
+                          className="flex items-center justify-between gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm"
                         >
                           <div>
                             <p className="font-medium text-app-text">
@@ -413,7 +469,7 @@ export default function CreditsDashboard() {
                         {detail.payments.map((payment) => (
                           <div
                             key={payment.id}
-                            className="flex items-center justify-between gap-2 rounded-lg border border-app-border bg-app-surface p-2 text-sm"
+                            className="flex items-center justify-between gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm"
                           >
                             <div>
                               <p className="font-medium text-app-text">
@@ -441,6 +497,7 @@ export default function CreditsDashboard() {
                       type="number"
                       min="1"
                       required
+                      className="[&_input]:rounded-xl"
                       placeholder="Ej. 202500"
                       value={paymentAmount}
                       onChange={(e) => setPaymentAmount(e.target.value)}
@@ -452,6 +509,7 @@ export default function CreditsDashboard() {
                       id="paymentDate"
                       type="date"
                       required
+                      className="[&_input]:rounded-xl"
                       value={paymentDate}
                       onChange={(e) => setPaymentDate(e.target.value)}
                     />
@@ -462,6 +520,7 @@ export default function CreditsDashboard() {
                       id="reference"
                       required
                       maxLength={80}
+                      className="[&_input]:rounded-xl"
                       placeholder="Ej. REF-100-1"
                       value={reference}
                       onChange={(e) => setReference(e.target.value)}
@@ -471,7 +530,7 @@ export default function CreditsDashboard() {
                     type="submit"
                     disabled={submitting}
                     fullSized
-                    className="bg-app-primary text-white hover:bg-[#c50510] focus:ring-app-primary/30"
+                    className="rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30"
                   >
                     {submitting ? "Registrando..." : "Registrar pago"}
                   </Button>
@@ -481,6 +540,17 @@ export default function CreditsDashboard() {
           </Card>
         </div>
       </main>
+
+      <CreateCreditModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreated={async (createdId) => {
+          await loadCredits(nationalId.trim());
+          if (createdId) {
+            setSelectedId(createdId);
+          }
+        }}
+      />
     </div>
   );
 }
