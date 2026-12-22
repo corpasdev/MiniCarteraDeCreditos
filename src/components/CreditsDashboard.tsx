@@ -42,12 +42,21 @@ type CreditDetail = CreditDetailBase & {
 };
 
 type ApiResponse<T> = { success: boolean; data?: T; error?: string };
+type PaymentAllocation = {
+  id: number;
+  paymentId: number;
+  installmentId: number;
+  installmentNumber: number;
+  appliedAmount: number;
+};
+
 type PaymentResponse = {
   success: boolean;
   error?: string;
   data?: {
     duplicated: boolean;
     payment: Payment;
+    allocations?: PaymentAllocation[];
     outstandingBalance: number;
   };
 };
@@ -111,6 +120,7 @@ export default function CreditsDashboard() {
   const [createOpen, setCreateOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [panelTab, setPanelTab] = useState<"detail" | "payment">("detail");
+  const [appliedAllocations, setAppliedAllocations] = useState<PaymentAllocation[] | null>(null);
   const [toast, setToast] = useState<{
     type: "success" | "warning";
     title: string;
@@ -119,8 +129,25 @@ export default function CreditsDashboard() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 4500);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => setToast(null), 7000);
+    const allocationsAlert = appliedAllocations && (
+    <Alert
+      color="info"
+      className="rounded-xl border border-app-border shadow-none"
+      onDismiss={() => setAppliedAllocations(null)}
+    >
+      <p className="font-medium">Pago aplicado a:</p>
+      <ul className="mt-1 list-disc pl-5 text-sm">
+        {appliedAllocations.map((allocation) => (
+          <li key={allocation.id}>
+            Cuota {allocation.installmentNumber}: <strong>{formatMoney(allocation.appliedAmount)}</strong>
+          </li>
+        ))}
+      </ul>
+    </Alert>
+  );
+
+  return () => clearTimeout(timer);
   }, [toast]);
 
   useEffect(() => {
@@ -171,6 +198,7 @@ export default function CreditsDashboard() {
   }, [loadCredits]);
 
   useEffect(() => {
+    setAppliedAllocations(null);
     if (selectedId === null) {
       setDetail(null);
       return;
@@ -189,6 +217,7 @@ export default function CreditsDashboard() {
 
     setSubmitting(true);
     setFeedback(null);
+    setAppliedAllocations(null);
     try {
       const res = await fetch(`/api/credits/${selectedId}/payments`, {
         method: "POST",
@@ -210,6 +239,9 @@ export default function CreditsDashboard() {
           subtitle: "La referencia ya estaba registrada; el saldo no cambió.",
         });
       } else {
+        setAppliedAllocations(
+          json.data?.allocations && json.data.allocations.length > 0 ? json.data.allocations : null,
+        );
         setToast({
           type: "success",
           title: `Pago registrado por ${formatMoney(json.data?.payment.amount ?? Number(paymentAmount))}`,
@@ -234,6 +266,23 @@ export default function CreditsDashboard() {
   const safePage = Math.min(currentPage, totalPages);
   const startIndex = (safePage - 1) * PAGE_SIZE;
   const paginatedCredits = credits.slice(startIndex, startIndex + PAGE_SIZE);
+
+  const allocationsAlert = appliedAllocations && (
+    <Alert
+      color="info"
+      className="rounded-xl border border-app-border shadow-none"
+      onDismiss={() => setAppliedAllocations(null)}
+    >
+      <p className="font-medium">Pago aplicado a:</p>
+      <ul className="mt-1 list-disc pl-5 text-sm">
+        {appliedAllocations.map((allocation) => (
+          <li key={allocation.id}>
+            Cuota {allocation.installmentNumber}: <strong>{formatMoney(allocation.appliedAmount)}</strong>
+          </li>
+        ))}
+      </ul>
+    </Alert>
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -308,11 +357,25 @@ export default function CreditsDashboard() {
                 <Label htmlFor="nationalId" className="text-app-text">Cédula</Label>
                 <TextInput
                   id="nationalId"
+                  inputMode="numeric"
+                  pattern="\d*"
+                  title="No se permite texto, solo dígitos"
                   className="[&_input]:rounded-xl"
                   placeholder="Ej. 9000000005"
                   value={nationalId}
-                  onChange={(e) => setNationalId(e.target.value)}
+                  onChange={(e) => {
+                    e.currentTarget.setCustomValidity("");
+                    setNationalId(e.target.value);
+                  }}
+                  onInvalid={(e) => {
+                    e.currentTarget.setCustomValidity("No se permite texto, solo dígitos.");
+                  }}
                 />
+                {/\D/.test(nationalId) && (
+                  <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+                    No se permite texto, solo dígitos.
+                  </p>
+                )}
               </div>
               <Button
                 type="submit"
@@ -614,6 +677,7 @@ export default function CreditsDashboard() {
                           Este crédito ya fue pagado en su totalidad. Saldo pendiente: <strong>{formatMoney(0)}</strong>.
                         </p>
                       </div>
+                      {allocationsAlert}
                     </motion.div>
                   ) : (
                     <motion.form
@@ -628,6 +692,7 @@ export default function CreditsDashboard() {
                       <div className="rounded-xl border border-app-border bg-app-surface p-3 text-sm text-app-text">
                         Saldo pendiente actual: <strong>{formatMoney(detail.outstandingBalance)}</strong>
                       </div>
+                      {allocationsAlert}
                       <div>
                         <Label htmlFor="paymentAmount" className="text-app-text">Monto (COP)</Label>
                         <TextInput

@@ -118,14 +118,29 @@ export default function CreateCreditModal({ open, onClose, onCreated }: CreateCr
               <TextInput
                 id="createNationalId"
                 required
+                inputMode="numeric"
                 minLength={6}
                 maxLength={10}
                 pattern="\d{6,10}"
+                title="No se permite texto, solo dígitos (6 a 10)"
                 className="[&_input]:rounded-xl"
                 placeholder="Ej. 9000000010"
                 value={nationalId}
-                onChange={(e) => setNationalId(e.target.value)}
+                onChange={(e) => {
+                  e.currentTarget.setCustomValidity("");
+                  setNationalId(e.target.value);
+                }}
+                onInvalid={(e) => {
+                  if (/\D/.test(e.currentTarget.value)) {
+                    e.currentTarget.setCustomValidity("No se permite texto, solo dígitos.");
+                  }
+                }}
               />
+              {/\D/.test(nationalId) && (
+                <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+                  No se permite texto, solo dígitos.
+                </p>
+              )}
             </div>
 
             <div>

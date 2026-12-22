@@ -111,7 +111,7 @@ export async function findCreditById(db: Pool, id: number) {
     `SELECT id, credit_id AS creditId, amount, payment_date AS paymentDate, reference
        FROM payments
       WHERE credit_id = ?
-      ORDER BY payment_date, id`,
+      ORDER BY payment_date DESC, id DESC`,
     [id],
   );
 
