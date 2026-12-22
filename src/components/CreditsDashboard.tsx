@@ -192,7 +192,7 @@ export default function CreditsDashboard() {
       <Navbar fluid rounded className="border-b border-gray-200 dark:border-gray-700 relative">
         <NavbarBrand href="/" className="w-full justify-center text-center">
           <span className="whitespace-nowrap text-xl font-semibold dark:text-white">
-            MiniCarteraDeCreditos
+            Celutecn Creditos
           </span>
         </NavbarBrand>
         <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">

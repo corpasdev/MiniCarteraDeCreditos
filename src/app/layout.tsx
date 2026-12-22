@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MiniCarteraDeCreditos | Gestión de créditos",
+  title: "Celutecn Creditos | Gestión de créditos",
   description: "Consulta de créditos, cuotas y pagos de la mini cartera de créditos",
 };
 
