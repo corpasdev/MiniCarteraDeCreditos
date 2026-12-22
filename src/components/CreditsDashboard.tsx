@@ -29,6 +29,8 @@ import {
   TimelinePoint,
   TimelineTime,
   TimelineTitle,
+  Toast,
+  ToastToggle,
 } from "flowbite-react";
 import type { CreditDetail as CreditDetailBase, CreditSummary as CreditSummaryBase, InstallmentWithStatus, Payment } from "@/types";
 import CreateCreditModal from "@/components/CreateCreditModal";
@@ -105,11 +107,21 @@ export default function CreditsDashboard() {
 
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentDate, setPaymentDate] = useState("");
-  const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [panelTab, setPanelTab] = useState<"detail" | "payment">("detail");
+  const [toast, setToast] = useState<{
+    type: "success" | "warning";
+    title: string;
+    subtitle?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4500);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
     setPaymentDate(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date()));
@@ -184,7 +196,6 @@ export default function CreditsDashboard() {
         body: JSON.stringify({
           amount: Number(paymentAmount),
           paymentDate,
-          reference: reference.trim(),
         }),
       });
       const json: PaymentResponse = await res.json();
@@ -193,16 +204,20 @@ export default function CreditsDashboard() {
       }
 
       if (json.data?.duplicated) {
-        setFeedback({ type: "warning", text: "Pago duplicado: la referencia ya estaba registrada; el saldo no cambió." });
+        setToast({
+          type: "warning",
+          title: "Pago duplicado",
+          subtitle: "La referencia ya estaba registrada; el saldo no cambió.",
+        });
       } else {
-        setFeedback({
+        setToast({
           type: "success",
-          text: `Pago registrado por ${formatMoney(json.data?.payment.amount ?? Number(paymentAmount))}.`,
+          title: `Pago registrado por ${formatMoney(json.data?.payment.amount ?? Number(paymentAmount))}`,
+          subtitle: json.data?.payment.reference ? `Ref: ${json.data.payment.reference}` : undefined,
         });
       }
 
       setPaymentAmount("");
-      setReference("");
       await Promise.all([loadDetail(selectedId), loadCredits(nationalId.trim())]);
     } catch (err) {
       setFeedback({ type: "error", text: (err as Error).message });
@@ -637,18 +652,9 @@ export default function CreditsDashboard() {
                           onChange={(e) => setPaymentDate(e.target.value)}
                         />
                       </div>
-                      <div>
-                        <Label htmlFor="reference" className="text-app-text">Referencia</Label>
-                        <TextInput
-                          id="reference"
-                          required
-                          maxLength={80}
-                          className="[&_input]:rounded-xl"
-                          placeholder="Ej. REF-100-1"
-                          value={reference}
-                          onChange={(e) => setReference(e.target.value)}
-                        />
-                      </div>
+                      <p className="text-xs text-app-muted">
+                        La referencia del pago se generará automáticamente al confirmar.
+                      </p>
                       <Button
                         type="submit"
                         disabled={submitting}
@@ -671,12 +677,83 @@ export default function CreditsDashboard() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onCreated={async (createdId) => {
+          setToast({
+            type: "success",
+            title: "Crédito creado correctamente",
+            subtitle: createdId ? `Crédito #${createdId} registrado.` : undefined,
+          });
           await loadCredits(nationalId.trim());
           if (createdId) {
             setSelectedId(createdId);
           }
         }}
       />
+
+      <div className="fixed bottom-5 right-5 z-50">
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              key={`${toast.type}-${toast.title}-${toast.subtitle ?? ""}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <Toast className="rounded-2xl border border-app-border bg-app-card text-app-text shadow-none dark:border-app-border dark:bg-app-card dark:text-app-text">
+                <div
+                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                    toast.type === "success"
+                      ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/60 dark:text-emerald-400"
+                      : "bg-amber-100 text-amber-600 dark:bg-amber-900/60 dark:text-amber-400"
+                  }`}
+                >
+                  {toast.type === "success" ? (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  ) : (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 9v4" />
+                      <path d="M12 17h.01" />
+                      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                    </svg>
+                  )}
+                </div>
+                <div className="ml-3 text-sm font-normal">
+                  <p className="font-semibold text-app-text">{toast.title}</p>
+                  {toast.subtitle && (
+                    <p className="mt-0.5 text-xs text-app-muted">{toast.subtitle}</p>
+                  )}
+                </div>
+                <ToastToggle
+                  onDismiss={() => setToast(null)}
+                  className="ml-2 rounded-xl bg-transparent text-app-muted hover:bg-app-surface hover:text-app-text dark:bg-transparent dark:text-app-muted dark:hover:bg-app-surface dark:hover:text-app-text"
+                />
+              </Toast>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
     </MotionConfig>
   );

@@ -20,5 +20,8 @@ export function validatePaymentInput(body: unknown, today: string = todayInColom
     throw new Error("La fecha del pago no puede ser futura");
   }
 
-  return { amount, paymentDate, reference: validateText(data.reference, "La referencia", 80) };
+  const reference =
+    data.reference === undefined ? undefined : validateText(data.reference, "La referencia", 80);
+
+  return { amount, paymentDate, reference };
 }

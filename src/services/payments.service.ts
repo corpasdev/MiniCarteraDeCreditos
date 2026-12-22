@@ -1,5 +1,12 @@
+import { randomBytes } from "node:crypto";
 import type { CreatePaymentInput, Installment, Payment } from "../types";
 import { calculateBalance } from "./status.rules";
+
+export function generatePaymentReference(creditId: number, paymentDate: string): string {
+  const datePart = paymentDate.replaceAll("-", "");
+  const hex = randomBytes(4).toString("hex").toUpperCase();
+  return `PAY-${creditId}-${datePart}-${hex}`;
+}
 
 export function checkReference(reference: string, payments: Payment[]): Payment | undefined {
   return payments.find((p) => p.reference === reference);
@@ -34,8 +41,10 @@ export function registerPayment(
   installments: Installment[],
   existingPayments: Payment[],
 ) {
+  const reference = input.reference ?? generatePaymentReference(creditId, input.paymentDate);
+
   // se revisa antes que el saldo para admitir reenvíos
-  const existing = checkReference(input.reference, existingPayments);
+  const existing = checkReference(reference, existingPayments);
   if (existing) return { duplicated: true as const, payment: existing };
 
   // no se acepta un pago mayor que el saldo
@@ -46,7 +55,7 @@ export function registerPayment(
 
   return {
     duplicated: false as const,
-    payment: { creditId, ...input },
+    payment: { creditId, amount: input.amount, paymentDate: input.paymentDate, reference },
     ...allocatePayment(input.amount, installments),
   };
 }

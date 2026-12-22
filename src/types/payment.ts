@@ -12,7 +12,7 @@ export interface Payment {
 export interface CreatePaymentInput {
   amount: number;
   paymentDate: string;
-  reference: string;
+  reference?: string;
 }
 
 // Muestra a qué cuotas se aplicó el dinero

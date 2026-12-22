@@ -1,5 +1,5 @@
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
-import { registerPayment } from "../services/payments.service";
+import { generatePaymentReference, registerPayment } from "../services/payments.service";
 import { calculateBalance } from "../services/status.rules";
 import type { CreatePaymentInput, Installment, Payment } from "../types";
 
@@ -47,15 +47,17 @@ export async function savePayment(
       [creditId],
     );
 
+    const reference = input.reference ?? generatePaymentReference(creditId, input.paymentDate);
+
     const [existing] = await connection.execute<(Payment & RowDataPacket)[]>(
       `SELECT id, credit_id AS creditId, amount, payment_date AS paymentDate, reference
          FROM payments WHERE reference = ?`,
-      [input.reference],
+      [reference],
     );
 
     let result: ReturnType<typeof registerPayment>;
     try {
-      result = registerPayment(creditId, input, installments, existing);
+      result = registerPayment(creditId, { ...input, reference }, installments, existing);
     } catch (error) {
       throw new PaymentError((error as Error).message, 400); // R6
     }
@@ -78,7 +80,7 @@ export async function savePayment(
 
     const [saved] = await connection.execute<ResultSetHeader>(
       "INSERT INTO payments (credit_id, amount, payment_date, reference) VALUES (?, ?, ?, ?)",
-      [creditId, input.amount, input.paymentDate, input.reference],
+      [creditId, input.amount, input.paymentDate, reference],
     );
 
     for (const allocation of result.allocations) {
