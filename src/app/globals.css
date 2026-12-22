@@ -1,3 +1,27 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --app-bg: #FFFFFF;
+  --app-card: #FFFFFF;
+  --app-text: #000066;
+  --app-active: #E30613;
+  --app-primary: #E30613;
+  --app-secondary: #000066;
+  --app-surface: #F5F6F8;
+  --app-muted: #626570;
+  --app-border: #E5E7EB;
+}
+
+.dark {
+  --app-bg: #070824;
+  --app-card: #0D0F36;
+  --app-text: #FFFFFF;
+  --app-active: #FF3B47;
+  --app-primary: #E30613;
+  --app-secondary: #1D216B;
+  --app-surface: #14174A;
+  --app-muted: #B4B8C5;
+  --app-border: #252966;
+}

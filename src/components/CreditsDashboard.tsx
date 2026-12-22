@@ -188,15 +188,15 @@ export default function CreditsDashboard() {
   const completedCount = credits.filter((c) => c.statusLabel === "Terminado").length;
 
   return (
-    <div>
-      <Navbar fluid rounded className="border-b border-gray-200 dark:border-gray-700 relative">
+    <div className="min-h-screen bg-app-bg text-app-text">
+      <Navbar fluid rounded className="relative border-b border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
         <NavbarBrand href="/" className="w-full justify-center text-center">
-          <span className="whitespace-nowrap text-xl font-semibold dark:text-white">
+          <span className="whitespace-nowrap text-xl font-semibold text-app-text">
             Celutecn Creditos
           </span>
         </NavbarBrand>
         <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
-          <span className="hidden text-sm text-gray-500 sm:inline dark:text-gray-400">
+          <span className="hidden text-sm text-app-muted sm:inline">
             Cartera de créditos
           </span>
           <DarkThemeToggle />
@@ -205,10 +205,10 @@ export default function CreditsDashboard() {
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-bold tracking-tight text-app-text">
             Créditos
           </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-app-muted">
             Consulta el saldo, el estado y el detalle de cuotas y pagos de cada crédito.
           </p>
         </div>
@@ -220,34 +220,34 @@ export default function CreditsDashboard() {
         )}
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Créditos</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">{credits.length}</p>
+          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
+            <p className="text-sm font-medium text-app-muted">Créditos</p>
+            <p className="text-2xl font-bold text-app-text">{credits.length}</p>
           </Card>
-          <Card>
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Saldo pendiente</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">{formatMoney(totalBalance)}</p>
+          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
+            <p className="text-sm font-medium text-app-muted">Saldo pendiente</p>
+            <p className="text-2xl font-bold text-app-text">{formatMoney(totalBalance)}</p>
           </Card>
-          <Card>
+          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Al día / En mora</p>
+              <p className="text-sm font-medium text-app-muted">Al día / En mora</p>
               <Badge color="failure">{overdueCount} en mora</Badge>
             </div>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">
+            <p className="text-2xl font-bold text-app-text">
               {currentCount} / {overdueCount}
             </p>
           </Card>
-          <Card>
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Terminados</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">{completedCount}</p>
+          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
+            <p className="text-sm font-medium text-app-muted">Terminados</p>
+            <p className="text-2xl font-bold text-app-text">{completedCount}</p>
           </Card>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
+          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card lg:col-span-2">
             <form onSubmit={handleSearch} className="mb-4 flex flex-wrap items-end gap-3">
               <div className="min-w-[220px] flex-1">
-                <Label htmlFor="nationalId">Cédula</Label>
+                <Label htmlFor="nationalId" className="text-app-text">Cédula</Label>
                 <TextInput
                   id="nationalId"
                   placeholder="Ej. 9000000005"
@@ -255,13 +255,16 @@ export default function CreditsDashboard() {
                   onChange={(e) => setNationalId(e.target.value)}
                 />
               </div>
-              <Button type="submit" color="blue">
+              <Button
+                type="submit"
+                className="bg-app-primary text-white hover:bg-[#c50510] focus:ring-app-primary/30"
+              >
                 Buscar
               </Button>
               {nationalId && (
                 <Button
                   type="button"
-                  color="light"
+                  className="bg-app-secondary text-white hover:bg-[#00004d] focus:ring-app-secondary/30 dark:border dark:border-[#3A3E8F] dark:hover:bg-[#252980]"
                   onClick={() => {
                     setNationalId("");
                     void loadCredits();
@@ -277,36 +280,36 @@ export default function CreditsDashboard() {
                 <Spinner size="lg" />
               </div>
             ) : credits.length === 0 ? (
-              <p className="py-8 text-center text-gray-500 dark:text-gray-400">
+              <p className="py-8 text-center text-app-muted">
                 No se encontraron créditos.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <Table hoverable>
-                  <TableHead>
-                    <TableRow>
-                      <TableHeadCell>ID</TableHeadCell>
-                      <TableHeadCell>Cédula</TableHeadCell>
-                      <TableHeadCell>Cliente</TableHeadCell>
-                      <TableHeadCell className="text-right">Saldo pendiente</TableHeadCell>
-                      <TableHeadCell>Estado</TableHeadCell>
+                  <TableHead className="bg-app-surface text-app-text dark:bg-app-surface dark:text-app-text">
+                    <TableRow className="border-app-border bg-app-surface dark:border-app-border dark:bg-app-surface">
+                      <TableHeadCell className="bg-app-surface text-app-text dark:bg-app-surface dark:text-app-text">ID</TableHeadCell>
+                      <TableHeadCell className="bg-app-surface text-app-text dark:bg-app-surface dark:text-app-text">Cédula</TableHeadCell>
+                      <TableHeadCell className="bg-app-surface text-app-text dark:bg-app-surface dark:text-app-text">Cliente</TableHeadCell>
+                      <TableHeadCell className="bg-app-surface text-right text-app-text dark:bg-app-surface dark:text-app-text">Saldo pendiente</TableHeadCell>
+                      <TableHeadCell className="bg-app-surface text-app-text dark:bg-app-surface dark:text-app-text">Estado</TableHeadCell>
                     </TableRow>
                   </TableHead>
-                  <TableBody className="divide-y">
+                  <TableBody className="divide-y divide-app-border">
                     {credits.map((credit) => (
                       <TableRow
                         key={credit.id}
                         onClick={() => setSelectedId(credit.id)}
-                        className={`cursor-pointer ${
-                          selectedId === credit.id ? "bg-blue-50 dark:bg-gray-700" : ""
+                        className={`cursor-pointer border-app-border hover:bg-app-surface dark:border-app-border dark:hover:bg-app-surface ${
+                          selectedId === credit.id ? "bg-app-surface dark:bg-app-surface" : "bg-app-card dark:bg-app-card"
                         }`}
                       >
-                        <TableCell className="font-medium text-gray-900 dark:text-white">
+                        <TableCell className="font-medium text-app-text">
                           {credit.id}
                         </TableCell>
-                        <TableCell>{credit.nationalId}</TableCell>
-                        <TableCell>{credit.clientName}</TableCell>
-                        <TableCell className="text-right font-medium">
+                        <TableCell className="text-app-muted">{credit.nationalId}</TableCell>
+                        <TableCell className="text-app-text">{credit.clientName}</TableCell>
+                        <TableCell className="text-right font-medium text-app-text">
                           {formatMoney(credit.outstandingBalance)}
                         </TableCell>
                         <TableCell>
@@ -320,9 +323,9 @@ export default function CreditsDashboard() {
             )}
           </Card>
 
-          <Card>
+          <Card className="border-app-border bg-app-card dark:border-app-border dark:bg-app-card">
             {selectedId === null ? (
-              <p className="py-10 text-center text-gray-500 dark:text-gray-400">
+              <p className="py-10 text-center text-app-muted">
                 Selecciona un crédito de la tabla para ver sus cuotas y pagos.
               </p>
             ) : loadingDetail ? (
@@ -334,16 +337,16 @@ export default function CreditsDashboard() {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                      <h2 className="text-xl font-bold text-app-text">
                         {detail.client.name}
                       </h2>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                      <p className="text-sm text-app-muted">
                         Crédito #{detail.id} · Cédula {detail.client.nationalId}
                       </p>
                     </div>
                     <StatusBadge label={detail.statusLabel} />
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800">
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-app-border bg-app-surface p-3 text-sm text-app-text">
                     <span>Valor equipo: <strong>{formatMoney(detail.devicePrice)}</strong></span>
                     <span>Cuota inicial: <strong>{formatMoney(detail.downPayment)}</strong></span>
                     <span>Cuotas: <strong>{detail.installmentCount}</strong></span>
@@ -360,19 +363,38 @@ export default function CreditsDashboard() {
                   </Alert>
                 )}
 
-                <Tabs variant="underline">
+                <Tabs
+                  variant="underline"
+                  theme={{
+                    tablist: {
+                      variant: {
+                        underline: "-mb-px flex-wrap border-b border-app-border",
+                      },
+                      tabitem: {
+                        variant: {
+                          underline: {
+                            active: {
+                              on: "rounded-t-lg border-b-2 border-app-active text-app-active",
+                              off: "border-b-2 border-transparent text-app-muted hover:border-app-border hover:text-app-text",
+                            },
+                          },
+                        },
+                      },
+                    },
+                  }}
+                >
                   <TabItem title={`Cuotas (${detail.installments.length})`}>
                     <div className="space-y-2">
                       {detail.installments.map((installment) => (
                         <div
                           key={installment.id}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-gray-200 p-2 text-sm dark:border-gray-700"
+                          className="flex items-center justify-between gap-2 rounded-lg border border-app-border bg-app-surface p-2 text-sm"
                         >
                           <div>
-                            <p className="font-medium text-gray-900 dark:text-white">
+                            <p className="font-medium text-app-text">
                               Cuota {installment.number} · {installment.dueDate}
                             </p>
-                            <p className="text-gray-500 dark:text-gray-400">
+                            <p className="text-app-muted">
                               {formatMoney(installment.amount)} · Pagado {formatMoney(installment.paidAmount)}
                             </p>
                           </div>
@@ -383,7 +405,7 @@ export default function CreditsDashboard() {
                   </TabItem>
                   <TabItem title={`Pagos (${detail.payments.length})`}>
                     {detail.payments.length === 0 ? (
-                      <p className="py-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                      <p className="py-4 text-center text-sm text-app-muted">
                         Aún no hay pagos registrados.
                       </p>
                     ) : (
@@ -391,13 +413,13 @@ export default function CreditsDashboard() {
                         {detail.payments.map((payment) => (
                           <div
                             key={payment.id}
-                            className="flex items-center justify-between gap-2 rounded-lg border border-gray-200 p-2 text-sm dark:border-gray-700"
+                            className="flex items-center justify-between gap-2 rounded-lg border border-app-border bg-app-surface p-2 text-sm"
                           >
                             <div>
-                              <p className="font-medium text-gray-900 dark:text-white">
+                              <p className="font-medium text-app-text">
                                 {formatMoney(payment.amount)}
                               </p>
-                              <p className="text-gray-500 dark:text-gray-400">
+                              <p className="text-app-muted">
                                 {payment.paymentDate} · {payment.reference}
                               </p>
                             </div>
@@ -408,12 +430,12 @@ export default function CreditsDashboard() {
                   </TabItem>
                 </Tabs>
 
-                <form onSubmit={handlePayment} className="space-y-3 border-t border-gray-200 pt-4 dark:border-gray-700">
-                  <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+                <form onSubmit={handlePayment} className="space-y-3 border-t border-app-border pt-4">
+                  <h3 className="text-base font-semibold text-app-text">
                     Registrar pago
                   </h3>
                   <div>
-                    <Label htmlFor="paymentAmount">Monto (COP)</Label>
+                    <Label htmlFor="paymentAmount" className="text-app-text">Monto (COP)</Label>
                     <TextInput
                       id="paymentAmount"
                       type="number"
@@ -425,7 +447,7 @@ export default function CreditsDashboard() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="paymentDate">Fecha del pago</Label>
+                    <Label htmlFor="paymentDate" className="text-app-text">Fecha del pago</Label>
                     <TextInput
                       id="paymentDate"
                       type="date"
@@ -435,7 +457,7 @@ export default function CreditsDashboard() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="reference">Referencia</Label>
+                    <Label htmlFor="reference" className="text-app-text">Referencia</Label>
                     <TextInput
                       id="reference"
                       required
@@ -445,7 +467,12 @@ export default function CreditsDashboard() {
                       onChange={(e) => setReference(e.target.value)}
                     />
                   </div>
-                  <Button type="submit" color="blue" disabled={submitting} fullSized>
+                  <Button
+                    type="submit"
+                    disabled={submitting}
+                    fullSized
+                    className="bg-app-primary text-white hover:bg-[#c50510] focus:ring-app-primary/30"
+                  >
                     {submitting ? "Registrando..." : "Registrar pago"}
                   </Button>
                 </form>
