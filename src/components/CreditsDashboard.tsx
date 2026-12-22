@@ -89,6 +89,7 @@ export default function CreditsDashboard() {
   const [submitting, setSubmitting] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [panelTab, setPanelTab] = useState<"detail" | "payment">("detail");
 
   useEffect(() => {
     setPaymentDate(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date()));
@@ -412,14 +413,32 @@ export default function CreditsDashboard() {
                     </div>
                     <StatusBadge label={detail.statusLabel} />
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm text-app-text">
-                    <span>Valor equipo: <strong>{formatMoney(detail.devicePrice)}</strong></span>
-                    <span>Cuota inicial: <strong>{formatMoney(detail.downPayment)}</strong></span>
-                    <span>Cuotas: <strong>{detail.installmentCount}</strong></span>
-                    <span>Inicio: <strong>{detail.startDate}</strong></span>
-                    <span className="col-span-2">
-                      Saldo pendiente: <strong>{formatMoney(detail.outstandingBalance)}</strong>
-                    </span>
+
+                  <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-xl border border-app-border bg-app-surface p-1">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setPanelTab("detail")}
+                      className={`rounded-xl shadow-none transition-colors ${
+                        panelTab === "detail"
+                          ? "bg-app-primary text-white hover:bg-[#c50510]"
+                          : "bg-transparent text-app-muted hover:bg-app-card hover:text-app-text"
+                      }`}
+                    >
+                      Plan de cuotas
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setPanelTab("payment")}
+                      className={`rounded-xl shadow-none transition-colors ${
+                        panelTab === "payment"
+                          ? "bg-app-primary text-white hover:bg-[#c50510]"
+                          : "bg-transparent text-app-muted hover:bg-app-card hover:text-app-text"
+                      }`}
+                    >
+                      Registrar pago
+                    </Button>
                   </div>
                 </div>
 
@@ -429,122 +448,186 @@ export default function CreditsDashboard() {
                   </Alert>
                 )}
 
-                <Tabs
-                  variant="underline"
-                  theme={{
-                    tablist: {
-                      variant: {
-                        underline: "-mb-px flex-wrap border-b border-app-border",
-                      },
-                      tabitem: {
-                        variant: {
-                          underline: {
-                            active: {
-                              on: "rounded-t-lg border-b-2 border-app-active text-app-active",
-                              off: "border-b-2 border-transparent text-app-muted hover:border-app-border hover:text-app-text",
+                <AnimatePresence mode="wait">
+                  {panelTab === "detail" ? (
+                    <motion.div
+                      key="detail"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                      className="space-y-4"
+                    >
+                      <div className="grid grid-cols-2 gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm text-app-text">
+                        <span>Valor equipo: <strong>{formatMoney(detail.devicePrice)}</strong></span>
+                        <span>Cuota inicial: <strong>{formatMoney(detail.downPayment)}</strong></span>
+                        <span>Cuotas: <strong>{detail.installmentCount}</strong></span>
+                        <span>Inicio: <strong>{detail.startDate}</strong></span>
+                        <span className="col-span-2">
+                          Saldo pendiente: <strong>{formatMoney(detail.outstandingBalance)}</strong>
+                        </span>
+                      </div>
+
+                      <Tabs
+                        variant="underline"
+                        theme={{
+                          tablist: {
+                            variant: {
+                              underline: "-mb-px flex-wrap border-b border-app-border",
+                            },
+                            tabitem: {
+                              variant: {
+                                underline: {
+                                  active: {
+                                    on: "rounded-t-lg border-b-2 border-app-active text-app-active",
+                                    off: "border-b-2 border-transparent text-app-muted hover:border-app-border hover:text-app-text",
+                                  },
+                                },
+                              },
                             },
                           },
-                        },
-                      },
-                    },
-                  }}
-                >
-                  <TabItem title={`Cuotas (${detail.installments.length})`}>
-                    <div className="space-y-2">
-                      {detail.installments.map((installment) => (
-                        <div
-                          key={installment.id}
-                          className="flex items-center justify-between gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm"
-                        >
-                          <div>
-                            <p className="font-medium text-app-text">
-                              Cuota {installment.number} · {installment.dueDate}
-                            </p>
-                            <p className="text-app-muted">
-                              {formatMoney(installment.amount)} · Pagado {formatMoney(installment.paidAmount)}
-                            </p>
+                        }}
+                      >
+                        <TabItem title={`Cuotas (${detail.installments.length})`}>
+                          <div className="space-y-2">
+                            {detail.installments.map((installment) => (
+                              <div
+                                key={installment.id}
+                                className="flex items-center justify-between gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm"
+                              >
+                                <div>
+                                  <p className="font-medium text-app-text">
+                                    Cuota {installment.number} · {installment.dueDate}
+                                  </p>
+                                  <p className="text-app-muted">
+                                    {formatMoney(installment.amount)} · Pagado {formatMoney(installment.paidAmount)}
+                                  </p>
+                                </div>
+                                <StatusBadge label={installment.statusLabel} />
+                              </div>
+                            ))}
                           </div>
-                          <StatusBadge label={installment.statusLabel} />
-                        </div>
-                      ))}
-                    </div>
-                  </TabItem>
-                  <TabItem title={`Pagos (${detail.payments.length})`}>
-                    {detail.payments.length === 0 ? (
-                      <p className="py-4 text-center text-sm text-app-muted">
-                        Aún no hay pagos registrados.
-                      </p>
-                    ) : (
-                      <div className="space-y-2">
-                        {detail.payments.map((payment) => (
-                          <div
-                            key={payment.id}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm"
-                          >
-                            <div>
-                              <p className="font-medium text-app-text">
-                                {formatMoney(payment.amount)}
-                              </p>
-                              <p className="text-app-muted">
-                                {payment.paymentDate} · {payment.reference}
-                              </p>
+                        </TabItem>
+                        <TabItem title={`Pagos (${detail.payments.length})`}>
+                          {detail.payments.length === 0 ? (
+                            <p className="py-4 text-center text-sm text-app-muted">
+                              Aún no hay pagos registrados.
+                            </p>
+                          ) : (
+                            <div className="space-y-2">
+                              {detail.payments.map((payment) => (
+                                <div
+                                  key={payment.id}
+                                  className="flex items-center justify-between gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm"
+                                >
+                                  <div>
+                                    <p className="font-medium text-app-text">
+                                      {formatMoney(payment.amount)}
+                                    </p>
+                                    <p className="text-app-muted">
+                                      {payment.paymentDate} · {payment.reference}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
                             </div>
-                          </div>
-                        ))}
+                          )}
+                        </TabItem>
+                      </Tabs>
+                    </motion.div>
+                  ) : detail.outstandingBalance <= 0 ? (
+                    <motion.div
+                      key="paid-off"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                      className="flex flex-col items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center dark:border-emerald-800/60 dark:bg-emerald-950/40"
+                    >
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-emerald-200 bg-emerald-100 text-emerald-600 dark:border-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-400">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-6 w-6"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 6 9 17l-5-5" />
+                        </svg>
                       </div>
-                    )}
-                  </TabItem>
-                </Tabs>
-
-                <form onSubmit={handlePayment} className="space-y-3 border-t border-app-border pt-4">
-                  <h3 className="text-base font-semibold text-app-text">
-                    Registrar pago
-                  </h3>
-                  <div>
-                    <Label htmlFor="paymentAmount" className="text-app-text">Monto (COP)</Label>
-                    <TextInput
-                      id="paymentAmount"
-                      type="number"
-                      min="1"
-                      required
-                      className="[&_input]:rounded-xl"
-                      placeholder="Ej. 202500"
-                      value={paymentAmount}
-                      onChange={(e) => setPaymentAmount(e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="paymentDate" className="text-app-text">Fecha del pago</Label>
-                    <TextInput
-                      id="paymentDate"
-                      type="date"
-                      required
-                      className="[&_input]:rounded-xl"
-                      value={paymentDate}
-                      onChange={(e) => setPaymentDate(e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="reference" className="text-app-text">Referencia</Label>
-                    <TextInput
-                      id="reference"
-                      required
-                      maxLength={80}
-                      className="[&_input]:rounded-xl"
-                      placeholder="Ej. REF-100-1"
-                      value={reference}
-                      onChange={(e) => setReference(e.target.value)}
-                    />
-                  </div>
-                  <Button
-                    type="submit"
-                    disabled={submitting}
-                    fullSized
-                    className="rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30"
-                  >
-                    {submitting ? "Registrando..." : "Registrar pago"}
-                  </Button>
-                </form>
+                      <div className="space-y-1">
+                        <p className="text-base font-semibold text-emerald-800 dark:text-emerald-200">
+                          Crédito terminado
+                        </p>
+                        <p className="text-sm text-emerald-700 dark:text-emerald-300">
+                          Este crédito ya fue pagado en su totalidad. Saldo pendiente: <strong>{formatMoney(0)}</strong>.
+                        </p>
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.form
+                      key="payment"
+                      onSubmit={handlePayment}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                      className="space-y-3"
+                    >
+                      <div className="rounded-xl border border-app-border bg-app-surface p-3 text-sm text-app-text">
+                        Saldo pendiente actual: <strong>{formatMoney(detail.outstandingBalance)}</strong>
+                      </div>
+                      <div>
+                        <Label htmlFor="paymentAmount" className="text-app-text">Monto (COP)</Label>
+                        <TextInput
+                          id="paymentAmount"
+                          type="number"
+                          min="1"
+                          required
+                          className="[&_input]:rounded-xl"
+                          placeholder="Ej. 202500"
+                          value={paymentAmount}
+                          onChange={(e) => setPaymentAmount(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="paymentDate" className="text-app-text">Fecha del pago</Label>
+                        <TextInput
+                          id="paymentDate"
+                          type="date"
+                          required
+                          className="[&_input]:rounded-xl"
+                          value={paymentDate}
+                          onChange={(e) => setPaymentDate(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="reference" className="text-app-text">Referencia</Label>
+                        <TextInput
+                          id="reference"
+                          required
+                          maxLength={80}
+                          className="[&_input]:rounded-xl"
+                          placeholder="Ej. REF-100-1"
+                          value={reference}
+                          onChange={(e) => setReference(e.target.value)}
+                        />
+                      </div>
+                      <Button
+                        type="submit"
+                        disabled={submitting}
+                        fullSized
+                        className="rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30"
+                      >
+                        {submitting ? "Registrando..." : "Registrar pago"}
+                      </Button>
+                    </motion.form>
+                  )}
+                </AnimatePresence>
                 </motion.div>
               </AnimatePresence>
             ) : null}
