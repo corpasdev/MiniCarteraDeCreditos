@@ -34,6 +34,7 @@ import {
 } from "flowbite-react";
 import type { CreditDetail as CreditDetailBase, CreditSummary as CreditSummaryBase, InstallmentWithStatus, Payment } from "@/types";
 import CreateCreditModal from "@/components/CreateCreditModal";
+import { exportCreditPdf } from "@/utils/export-credit-pdf";
 
 type CreditSummary = CreditSummaryBase & { statusLabel: string };
 type CreditDetail = CreditDetailBase & {
@@ -308,13 +309,47 @@ export default function CreditsDashboard() {
               Consulta el saldo, el estado y el detalle de cuotas y pagos de cada crédito.
             </p>
           </div>
-          <Button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-            className="rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30"
-          >
-            + Crear crédito
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              disabled={selectedId === null || loadingDetail || !detail}
+              onClick={() => {
+                if (selectedId === null || !detail) return;
+                exportCreditPdf(detail);
+              }}
+              title={
+                selectedId === null
+                  ? "Selecciona un crédito de la lista para exportar"
+                  : "Exportar crédito a PDF"
+              }
+              className="rounded-xl bg-app-secondary text-white shadow-none hover:bg-[#00004d] focus:ring-app-secondary/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-[#3A3E8F] dark:hover:bg-[#252980]"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="mr-2 h-4 w-4"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6" />
+                <path d="M12 18v-6" />
+                <path d="m9 15 3 3 3-3" />
+              </svg>
+              Exportar PDF
+            </Button>
+            <Button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30"
+            >
+              + Crear crédito
+            </Button>
+          </div>
         </div>
 
         {error && (
