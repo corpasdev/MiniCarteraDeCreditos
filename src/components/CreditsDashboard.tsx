@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   Alert,
   Badge,
@@ -199,6 +200,7 @@ export default function CreditsDashboard() {
   const paginatedCredits = credits.slice(startIndex, startIndex + PAGE_SIZE);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-app-bg text-app-text">
       <Navbar fluid className="relative border-b border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card">
         <NavbarBrand href="/" className="w-full justify-center text-center">
@@ -389,7 +391,15 @@ export default function CreditsDashboard() {
                 <Spinner size="lg" />
               </div>
             ) : detail ? (
-              <div className="space-y-4">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={detail.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  className="space-y-4"
+                >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -535,7 +545,8 @@ export default function CreditsDashboard() {
                     {submitting ? "Registrando..." : "Registrar pago"}
                   </Button>
                 </form>
-              </div>
+                </motion.div>
+              </AnimatePresence>
             ) : null}
           </Card>
         </div>
@@ -552,5 +563,6 @@ export default function CreditsDashboard() {
         }}
       />
     </div>
+    </MotionConfig>
   );
 }
