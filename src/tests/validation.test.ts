@@ -7,6 +7,7 @@ import { validatePaymentInput } from "../validators/payments.validator";
 const credit = {
   nationalId: "123456",
   clientName: "Cliente Prueba",
+  clientPhone: "3001234567",
   devicePrice: 400000,
   downPayment: 100000,
   installmentCount: 6,
@@ -61,6 +62,13 @@ test("R9: fecha del pago", () => {
   paymentCase({ paymentDate: "2027-02-30" }, false);
   // A las 8:00 p. m. en Colombia todavía es el mismo día
   assert.equal(todayInColombia(new Date("2027-03-05T01:00:00Z")), "2027-03-04");
+});
+
+test("R9: teléfono móvil colombiano", () => {
+  for (const clientPhone of ["3001234567", "3209876543"]) creditCase({ clientPhone }, true);
+  for (const clientPhone of ["6012345678", "300123456", "30012345678", "300123456a", "300 123 456", "", undefined]) {
+    creditCase({ clientPhone }, false);
+  }
 });
 
 test("R9: otros datos recibidos", () => {

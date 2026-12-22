@@ -17,6 +17,7 @@ export interface Credit {
 export interface CreateCreditInput {
   nationalId: string;
   clientName: string;
+  clientPhone: string;
   devicePrice: number;
   downPayment: number;
   installmentCount: number;

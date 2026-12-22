@@ -27,6 +27,7 @@ type CreateCreditResponse = {
 export default function CreateCreditModal({ open, onClose, onCreated }: CreateCreditModalProps) {
   const [nationalId, setNationalId] = useState("");
   const [clientName, setClientName] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
   const [devicePrice, setDevicePrice] = useState("");
   const [downPayment, setDownPayment] = useState("");
   const [installmentCount, setInstallmentCount] = useState("6");
@@ -41,6 +42,7 @@ export default function CreateCreditModal({ open, onClose, onCreated }: CreateCr
   const resetForm = () => {
     setNationalId("");
     setClientName("");
+    setClientPhone("");
     setDevicePrice("");
     setDownPayment("");
     setInstallmentCount("6");
@@ -65,6 +67,7 @@ export default function CreateCreditModal({ open, onClose, onCreated }: CreateCr
         body: JSON.stringify({
           nationalId: nationalId.trim(),
           clientName: clientName.trim(),
+          clientPhone: clientPhone.trim(),
           devicePrice: Number(devicePrice),
           downPayment: Number(downPayment),
           installmentCount: Number(installmentCount),
@@ -156,6 +159,42 @@ export default function CreateCreditModal({ open, onClose, onCreated }: CreateCr
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
               />
+            </div>
+
+            <div className="sm:col-span-2">
+              <Label htmlFor="createClientPhone" className="text-app-text">
+                Teléfono de contacto
+              </Label>
+              <TextInput
+                id="createClientPhone"
+                required
+                inputMode="numeric"
+                minLength={10}
+                maxLength={10}
+                pattern="3\d{9}"
+                title="Debe ser un celular colombiano de 10 dígitos (ej. 3001234567)"
+                className="[&_input]:rounded-xl"
+                placeholder="Ej. 3001234567"
+                value={clientPhone}
+                onChange={(e) => {
+                  e.currentTarget.setCustomValidity("");
+                  setClientPhone(e.target.value);
+                }}
+                onInvalid={(e) => {
+                  if (/\D/.test(e.currentTarget.value)) {
+                    e.currentTarget.setCustomValidity("No se permite texto, solo dígitos.");
+                  } else if (!/^3\d{9}$/.test(e.currentTarget.value)) {
+                    e.currentTarget.setCustomValidity(
+                      "Debe ser un celular colombiano válido de 10 dígitos (ej. 3001234567).",
+                    );
+                  }
+                }}
+              />
+              {/\D/.test(clientPhone) && (
+                <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+                  No se permite texto, solo dígitos.
+                </p>
+              )}
             </div>
 
             <div>

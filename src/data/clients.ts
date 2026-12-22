@@ -5,11 +5,12 @@ type ClientRow = RowDataPacket & {
   id: number;
   national_id: string;
   name: string;
+  phone: string;
 };
 
 export async function findByNationalId(db: Pool, nationalId: string): Promise<Client | null> {
   const [rows] = await db.query<ClientRow[]>(
-    "SELECT id, national_id, name FROM clients WHERE national_id = ? LIMIT 1",
+    "SELECT id, national_id, name, phone FROM clients WHERE national_id = ? LIMIT 1",
     [nationalId],
   );
 
@@ -20,5 +21,6 @@ export async function findByNationalId(db: Pool, nationalId: string): Promise<Cl
     id: row.id,
     nationalId: row.national_id,
     name: row.name,
+    phone: row.phone,
   };
 }

@@ -1,12 +1,12 @@
 USE mini_cartera_db;
 START TRANSACTION;
 
-INSERT INTO clients (id, national_id, name) VALUES
-(101,'9000000001','Ana Gómez'), (102,'9000000002','Bruno Martínez'),
-(103,'9000000003','Carla Rodríguez'), (104,'9000000004','Diego Ramírez'),
-(105,'9000000005','Elena Torres'), (106,'9000000006','Felipe Castro'),
-(107,'9000000007','Gloria Vargas'), (108,'9000000008','Hugo Moreno'),
-(109,'9000000009','Irene Salazar'), (110,'9000000010','Julio Herrera');
+INSERT INTO clients (id, national_id, name, phone) VALUES
+(101,'9000000001','Ana Gómez','3001000001'), (102,'9000000002','Bruno Martínez','3001000002'),
+(103,'9000000003','Carla Rodríguez','3001000003'), (104,'9000000004','Diego Ramírez','3001000004'),
+(105,'9000000005','Elena Torres','3001000005'), (106,'9000000006','Felipe Castro','3001000006'),
+(107,'9000000007','Gloria Vargas','3001000007'), (108,'9000000008','Hugo Moreno','3001000008'),
+(109,'9000000009','Irene Salazar','3001000009'), (110,'9000000010','Julio Herrera','3001000010');
 
 -- Las fechas son relativas a hoy para que los estados tengan sentido al cargar
 SET @base = DATE_SUB(CURDATE(), INTERVAL 10 DAY);

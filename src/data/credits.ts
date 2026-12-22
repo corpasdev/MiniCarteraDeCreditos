@@ -15,9 +15,9 @@ export async function saveCredit(db: Pool, input: CreateCreditInput, build: Buil
 
     // Crea el cliente o reutiliza el que ya tiene esa cédula
     const [client] = await connection.execute<ResultSetHeader>(
-      `INSERT INTO clients (national_id, name) VALUES (?, ?)
-       ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`,
-      [input.nationalId, input.clientName],
+      `INSERT INTO clients (national_id, name, phone) VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id), phone = VALUES(phone)`,
+      [input.nationalId, input.clientName, input.clientPhone],
     );
 
     const { credit, installments } = build(client.insertId);
@@ -50,7 +50,7 @@ export async function saveCredit(db: Pool, input: CreateCreditInput, build: Buil
   }
 }
 
-type CreditRow = Credit & { nationalId: string; name: string } & RowDataPacket;
+type CreditRow = Credit & { nationalId: string; name: string; phone: string } & RowDataPacket;
 type InstallmentRow = Installment & RowDataPacket;
 type PaymentRow = Payment & RowDataPacket;
 
@@ -58,7 +58,7 @@ export async function findCredits(db: Pool, nationalId?: string) {
   const [credits] = await db.execute<CreditRow[]>(
     `SELECT c.id, c.client_id AS clientId, c.device_price AS devicePrice,
             c.down_payment AS downPayment, c.installment_count AS installmentCount,
-            c.start_date AS startDate, cl.national_id AS nationalId, cl.name
+            c.start_date AS startDate, cl.national_id AS nationalId, cl.name, cl.phone
        FROM credits c
        JOIN clients cl ON cl.id = c.client_id
       ${nationalId ? "WHERE cl.national_id = ?" : ""}
@@ -77,9 +77,9 @@ export async function findCredits(db: Pool, nationalId?: string) {
     [credits.map((c) => c.id)],
   );
 
-  return credits.map(({ nationalId, name, ...credit }) => ({
+  return credits.map(({ nationalId, name, phone, ...credit }) => ({
     credit,
-    client: { id: credit.clientId, nationalId, name },
+    client: { id: credit.clientId, nationalId, name, phone },
     installments: installments.filter((i) => i.creditId === credit.id),
   }));
 }
@@ -88,7 +88,7 @@ export async function findCreditById(db: Pool, id: number) {
   const [credits] = await db.execute<CreditRow[]>(
     `SELECT c.id, c.client_id AS clientId, c.device_price AS devicePrice,
             c.down_payment AS downPayment, c.installment_count AS installmentCount,
-            c.start_date AS startDate, cl.national_id AS nationalId, cl.name
+            c.start_date AS startDate, cl.national_id AS nationalId, cl.name, cl.phone
        FROM credits c
        JOIN clients cl ON cl.id = c.client_id
       WHERE c.id = ?`,
@@ -96,7 +96,7 @@ export async function findCreditById(db: Pool, id: number) {
   );
 
   if (!credits[0]) return null;
-  const { nationalId, name, ...credit } = credits[0];
+  const { nationalId, name, phone, ...credit } = credits[0];
 
   const [installments] = await db.execute<InstallmentRow[]>(
     `SELECT id, credit_id AS creditId, number, due_date AS dueDate,
@@ -117,7 +117,7 @@ export async function findCreditById(db: Pool, id: number) {
 
   return {
     credit,
-    client: { id: credit.clientId, nationalId, name },
+    client: { id: credit.clientId, nationalId, name, phone },
     installments,
     payments,
   };

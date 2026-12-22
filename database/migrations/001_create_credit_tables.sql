@@ -6,7 +6,8 @@ USE mini_cartera_db;
 CREATE TABLE clients (
   id INT AUTO_INCREMENT PRIMARY KEY,
   national_id VARCHAR(10) NOT NULL UNIQUE,
-  name VARCHAR(120) NOT NULL
+  name VARCHAR(120) NOT NULL,
+  phone VARCHAR(20) NOT NULL
 );
 
 CREATE TABLE credits (
