@@ -80,3 +80,11 @@ src/
 ├── utils/          # Utilities
 └── validators/     # Validators
 ```
+
+## Evidencias de diseño e implementación
+
+### Arquitectura y alcance del sistema
+![Arquitectura y alcance del sistema](evidencias/shapes%20at%2026-12-22%2015.55.26.png)
+
+### Modelo de datos (Diagrama de clases)
+![Modelo de datos](evidencias/download.png)
