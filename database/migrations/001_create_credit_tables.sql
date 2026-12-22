@@ -40,6 +40,7 @@ CREATE TABLE payments (
   amount BIGINT NOT NULL,
   payment_date DATE NOT NULL,
   reference VARCHAR(80) NOT NULL UNIQUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (credit_id) REFERENCES credits(id),
   CHECK (amount > 0)
 );

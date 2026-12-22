@@ -6,6 +6,7 @@ export interface Payment {
   amount: number;
   paymentDate: string; // YYYY-MM-DD
   reference: string; // única
+  createdAt?: string; // YYYY-MM-DD HH:mm:ss
 }
 
 // Datos para registrar un pago

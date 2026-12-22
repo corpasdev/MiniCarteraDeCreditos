@@ -108,7 +108,8 @@ export async function findCreditById(db: Pool, id: number) {
   );
 
   const [payments] = await db.execute<PaymentRow[]>(
-    `SELECT id, credit_id AS creditId, amount, payment_date AS paymentDate, reference
+    `SELECT id, credit_id AS creditId, amount, payment_date AS paymentDate,
+            reference, created_at AS createdAt
        FROM payments
       WHERE credit_id = ?
       ORDER BY payment_date DESC, id DESC`,

@@ -50,7 +50,8 @@ export async function savePayment(
     const reference = input.reference ?? generatePaymentReference(creditId, input.paymentDate);
 
     const [existing] = await connection.execute<(Payment & RowDataPacket)[]>(
-      `SELECT id, credit_id AS creditId, amount, payment_date AS paymentDate, reference
+      `SELECT id, credit_id AS creditId, amount, payment_date AS paymentDate,
+              reference, created_at AS createdAt
          FROM payments WHERE reference = ?`,
       [reference],
     );
