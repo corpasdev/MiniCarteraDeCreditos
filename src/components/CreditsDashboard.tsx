@@ -287,10 +287,10 @@ export default function CreditsDashboard() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-app-bg text-app-text">
+    <div className="min-h-screen overflow-x-hidden bg-app-bg text-app-text">
       <Navbar fluid className="relative border-b border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card">
-        <NavbarBrand href="/" className="w-full justify-center text-center">
-          <span className="whitespace-nowrap text-3xl font-bold tracking-tight text-app-text">
+        <NavbarBrand href="/" className="w-full justify-center px-12 text-center">
+          <span className="whitespace-nowrap text-xl font-bold tracking-tight text-app-text sm:text-2xl md:text-3xl">
             Celutecn Creditos
           </span>
         </NavbarBrand>
@@ -299,17 +299,17 @@ export default function CreditsDashboard() {
         </div>
       </Navbar>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
+      <main className="mx-auto max-w-7xl space-y-4 px-3 py-5 sm:space-y-6 sm:px-4 sm:py-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-app-text">
+            <h1 className="text-2xl font-semibold tracking-tight text-app-text sm:text-3xl">
               Créditos
             </h1>
             <p className="mt-1 text-sm text-app-muted">
               Consulta el saldo, el estado y el detalle de cuotas y pagos de cada crédito.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
             <Button
               type="button"
               disabled={selectedId === null || loadingDetail || !detail}
@@ -322,7 +322,7 @@ export default function CreditsDashboard() {
                   ? "Selecciona un crédito de la lista para exportar"
                   : "Exportar crédito a PDF"
               }
-              className="rounded-xl bg-app-secondary text-white shadow-none hover:bg-[#00004d] focus:ring-app-secondary/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-[#3A3E8F] dark:hover:bg-[#252980]"
+              className="flex-1 rounded-xl bg-app-secondary text-white shadow-none hover:bg-[#00004d] focus:ring-app-secondary/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-[#3A3E8F] dark:hover:bg-[#252980] sm:flex-none"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -345,7 +345,7 @@ export default function CreditsDashboard() {
             <Button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30"
+              className="flex-1 rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30 sm:flex-none"
             >
               + Crear crédito
             </Button>
@@ -384,11 +384,11 @@ export default function CreditsDashboard() {
 
         <div className="grid items-start gap-6 lg:grid-cols-3">
           <Card
-            theme={{ root: { children: "flex h-full flex-col justify-start gap-4 p-6" } }}
-            className="rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card lg:col-span-2"
+            theme={{ root: { children: "flex h-full flex-col justify-start gap-4 p-4 sm:p-6" } }}
+            className="min-w-0 rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card lg:col-span-2"
           >
-            <form onSubmit={handleSearch} className="mb-4 flex flex-wrap items-end gap-3">
-              <div className="min-w-[220px] flex-1">
+            <form onSubmit={handleSearch} className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+              <div className="w-full sm:min-w-[220px] sm:flex-1">
                 <Label htmlFor="nationalId" className="text-app-text">Cédula</Label>
                 <TextInput
                   id="nationalId"
@@ -414,14 +414,14 @@ export default function CreditsDashboard() {
               </div>
               <Button
                 type="submit"
-                className="rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30"
+                className="w-full rounded-xl bg-app-primary text-white shadow-none hover:bg-[#c50510] focus:ring-app-primary/30 sm:w-auto"
               >
                 Buscar
               </Button>
               {nationalId && (
                 <Button
                   type="button"
-                  className="rounded-xl bg-app-secondary text-white shadow-none hover:bg-[#00004d] focus:ring-app-secondary/30 dark:border dark:border-[#3A3E8F] dark:hover:bg-[#252980]"
+                  className="w-full rounded-xl bg-app-secondary text-white shadow-none hover:bg-[#00004d] focus:ring-app-secondary/30 dark:border dark:border-[#3A3E8F] dark:hover:bg-[#252980] sm:w-auto"
                   onClick={() => {
                     setNationalId("");
                     void loadCredits();
@@ -442,8 +442,8 @@ export default function CreditsDashboard() {
               </p>
             ) : (
               <>
-              <div className="overflow-x-auto overflow-hidden rounded-2xl border border-app-border">
-                <Table hoverable className="rounded-2xl shadow-none drop-shadow-none">
+              <div className="w-full min-w-0 overflow-x-auto rounded-2xl border border-app-border">
+                <Table hoverable className="min-w-[540px] rounded-2xl shadow-none drop-shadow-none">
                   <TableHead className="bg-app-surface text-app-text dark:bg-app-surface dark:text-app-text">
                     <TableRow className="border-app-border bg-app-surface dark:border-app-border dark:bg-app-surface">
                       <TableHeadCell className="bg-app-surface text-app-text dark:bg-app-surface dark:text-app-text">ID</TableHeadCell>
@@ -479,15 +479,16 @@ export default function CreditsDashboard() {
                 </Table>
               </div>
               {credits.length > PAGE_SIZE && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-app-muted">
+                <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+                  <p className="text-xs text-app-muted sm:text-sm">
                     Mostrando {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, credits.length)} de {credits.length} créditos
                   </p>
-                  <Pagination
-                    currentPage={safePage}
-                    totalPages={totalPages}
-                    onPageChange={setCurrentPage}
-                    previousLabel="Anterior"
+                  <div className="max-w-full overflow-x-auto">
+                    <Pagination
+                      currentPage={safePage}
+                      totalPages={totalPages}
+                      onPageChange={setCurrentPage}
+                      previousLabel="Anterior"
                     nextLabel="Siguiente"
                     showIcons
                     theme={{
@@ -506,6 +507,7 @@ export default function CreditsDashboard() {
                       },
                     }}
                   />
+                  </div>
                 </div>
               )}
               </>
@@ -513,8 +515,8 @@ export default function CreditsDashboard() {
           </Card>
 
           <Card
-            theme={{ root: { children: "flex h-full flex-col justify-start gap-4 p-6" } }}
-            className="rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card"
+            theme={{ root: { children: "flex h-full flex-col justify-start gap-4 p-4 sm:p-6" } }}
+            className="min-w-0 rounded-2xl border-app-border bg-app-card shadow-none dark:border-app-border dark:bg-app-card"
           >
             {selectedId === null ? (
               <p className="py-10 text-center text-app-muted">
@@ -536,8 +538,8 @@ export default function CreditsDashboard() {
                 >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h2 className="text-xl font-bold text-app-text">
+                    <div className="min-w-0">
+                      <h2 className="break-words text-lg font-bold text-app-text sm:text-xl">
                         {detail.client.name}
                       </h2>
                       <p className="text-sm text-app-muted">
@@ -591,12 +593,12 @@ export default function CreditsDashboard() {
                       transition={{ duration: 0.18, ease: "easeOut" }}
                       className="space-y-4"
                     >
-                      <div className="grid grid-cols-2 gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm text-app-text">
+                      <div className="grid grid-cols-1 gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm text-app-text sm:grid-cols-2">
                         <span>Valor equipo: <strong>{formatMoney(detail.devicePrice)}</strong></span>
                         <span>Cuota inicial: <strong>{formatMoney(detail.downPayment)}</strong></span>
                         <span>Cuotas: <strong>{detail.installmentCount}</strong></span>
                         <span>Inicio: <strong>{detail.startDate}</strong></span>
-                        <span className="col-span-2">
+                        <span className="sm:col-span-2">
                           Saldo pendiente: <strong>{formatMoney(detail.outstandingBalance)}</strong>
                         </span>
                       </div>
@@ -665,11 +667,11 @@ export default function CreditsDashboard() {
                                   key={payment.id}
                                   className="flex items-center justify-between gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm"
                                 >
-                                  <div>
+                                  <div className="min-w-0">
                                     <p className="font-medium text-app-text">
                                       {formatMoney(payment.amount)}
                                     </p>
-                                    <p className="text-app-muted">
+                                    <p className="break-all text-xs text-app-muted sm:text-sm">
                                       {payment.paymentDate} · {payment.reference}
                                     </p>
                                   </div>
@@ -789,7 +791,7 @@ export default function CreditsDashboard() {
         }}
       />
 
-      <div className="fixed bottom-5 right-5 z-50">
+      <div className="fixed bottom-4 left-4 right-4 z-50 sm:bottom-5 sm:left-auto sm:right-5">
         <AnimatePresence>
           {toast && (
             <motion.div
