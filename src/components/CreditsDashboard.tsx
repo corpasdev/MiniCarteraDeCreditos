@@ -22,6 +22,13 @@ import {
   TabItem,
   Tabs,
   TextInput,
+  Timeline,
+  TimelineBody,
+  TimelineContent,
+  TimelineItem,
+  TimelinePoint,
+  TimelineTime,
+  TimelineTitle,
 } from "flowbite-react";
 import type { CreditDetail as CreditDetailBase, CreditSummary as CreditSummaryBase, InstallmentWithStatus, Payment } from "@/types";
 import CreateCreditModal from "@/components/CreateCreditModal";
@@ -66,6 +73,19 @@ function labelColor(label: string): "success" | "failure" | "warning" | "info" |
       return "warning";
     default:
       return "gray";
+  }
+}
+
+function timelinePointColor(label: string): string {
+  switch (label) {
+    case "Pagada":
+      return "bg-emerald-500 border-app-card dark:border-app-card";
+    case "En mora":
+      return "bg-app-primary border-app-card dark:border-app-card";
+    case "Pendiente":
+      return "bg-amber-400 border-app-card dark:border-app-card";
+    default:
+      return "bg-app-muted border-app-card dark:border-app-card";
   }
 }
 
@@ -489,23 +509,35 @@ export default function CreditsDashboard() {
                         }}
                       >
                         <TabItem title={`Cuotas (${detail.installments.length})`}>
-                          <div className="space-y-2">
-                            {detail.installments.map((installment) => (
-                              <div
-                                key={installment.id}
-                                className="flex items-center justify-between gap-2 rounded-xl border border-app-border bg-app-surface p-3 text-sm"
-                              >
-                                <div>
-                                  <p className="font-medium text-app-text">
-                                    Cuota {installment.number} · {installment.dueDate}
-                                  </p>
-                                  <p className="text-app-muted">
-                                    {formatMoney(installment.amount)} · Pagado {formatMoney(installment.paidAmount)}
-                                  </p>
-                                </div>
-                                <StatusBadge label={installment.statusLabel} />
-                              </div>
-                            ))}
+                          <div className="max-h-96 overflow-y-auto pr-2">
+                            <Timeline className="ml-2 border-app-border dark:border-app-border">
+                              {detail.installments.map((installment) => (
+                                <TimelineItem key={installment.id} className="mb-5 ml-6 last:mb-0">
+                                  <TimelinePoint
+                                    theme={{
+                                      marker: {
+                                        base: {
+                                          vertical: `absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 ${timelinePointColor(installment.statusLabel)}`,
+                                        },
+                                      },
+                                    }}
+                                  />
+                                  <TimelineContent className="rounded-xl border border-app-border bg-app-surface p-3">
+                                    <TimelineTime className="mb-1 text-xs font-medium text-app-muted dark:text-app-muted">
+                                      Vence: {installment.dueDate}
+                                    </TimelineTime>
+                                    <TimelineTitle className="flex items-center justify-between gap-2 text-sm font-semibold text-app-text dark:text-app-text">
+                                      <span>Cuota {installment.number}</span>
+                                      <StatusBadge label={installment.statusLabel} />
+                                    </TimelineTitle>
+                                    <TimelineBody className="mb-0 mt-1 text-sm text-app-muted dark:text-app-muted">
+                                      Valor: <strong className="text-app-text">{formatMoney(installment.amount)}</strong> · Pagado:{" "}
+                                      <strong className="text-app-text">{formatMoney(installment.paidAmount)}</strong>
+                                    </TimelineBody>
+                                  </TimelineContent>
+                                </TimelineItem>
+                              ))}
+                            </Timeline>
                           </div>
                         </TabItem>
                         <TabItem title={`Pagos (${detail.payments.length})`}>
