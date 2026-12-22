@@ -43,7 +43,14 @@ SELECT t.id, x.n, DATE_ADD(t.start_date, INTERVAL x.n MONTH),
 INSERT INTO payments (credit_id, amount, payment_date, reference)
 SELECT c.id, p.amount,
        DATE_SUB(DATE_ADD(c.start_date, INTERVAL p.m MONTH), INTERVAL 2 DAY),
-       CONCAT('SEED-', c.id, '-', p.m)
+       CONCAT(
+         'PAY-',
+         c.id,
+         '-',
+         DATE_FORMAT(DATE_SUB(DATE_ADD(c.start_date, INTERVAL p.m MONTH), INTERVAL 2 DAY), '%Y%m%d'),
+         '-',
+         UPPER(HEX(RANDOM_BYTES(4)))
+       )
   FROM credits c
   JOIN (
     SELECT 102 AS credit_id, 130666 AS amount, 1 AS m
